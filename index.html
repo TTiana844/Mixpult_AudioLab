@@ -1739,7 +1739,7 @@ Over prosím, či je komentár a checklist žiaka reálne podložený (obrázkam
           <div class="stat"><div class="slbl">Priemerná známka</div><div class="sval">${classAvg}</div></div>
         </div>`;
 
-      const legend = `<div style="font-size:11.5px;color:var(--color-text-secondary);margin:8px 0 14px;">Klikni na bunku pre detail, komentár žiaka a ručnú zmenu známky. &nbsp; ✎ ručne upravená &nbsp; ⚠ viac odovzdaní toho istého cvičenia &nbsp; 👥 tímová práca &nbsp; … čaká na ručné hodnotenie</div>`;
+      const legend = `<div style="font-size:11.5px;color:var(--color-text-secondary);margin:8px 0 14px;">Klikni na bunku pre detail, komentár žiaka a ručnú zmenu známky. &nbsp; ✎ ručne upravená &nbsp; ⚠ viac odovzdaní toho istého cvičenia &nbsp; ★ najlepší pokus (z neho je známka) &nbsp; 👥 tímová práca &nbsp; … čaká na ručné hodnotenie</div>`;
 
       const heads = EX.map(ex => `<th title="${esc(ex.short)}">${ex.id}</th>`).join('');
       root.innerHTML = toolbar + stats + legend + `
@@ -1761,9 +1761,17 @@ Over prosím, či je komentár a checklist žiaka reálne podložený (obrázkam
       const subsHtml = c.cands.length ? c.cands.map(rec => {
         const best = bestAttempt(rec);
         const members = rec.members.map(nameOf).map(esc).join(', ');
+        const critOf = a => a.criteria && typeof a.criteria === 'object' && Object.keys(a.criteria).length
+          ? `<div class="crit-grid" style="margin-top:8px;">${Object.entries(a.criteria).map(([k, v]) => `<div class="crit-item"><span class="crit-l">${esc(k)}</span><span class="crit-v">${esc(v)}</span></div>`).join('')}</div>` : '';
+        const attBody = a => a.pending ? '' : `
+          <div class="res-sec" style="margin-top:6px;"><div class="res-sh">Zhrnutie AI</div><div class="res-st">${esc(a.summary)}</div></div>
+          ${critOf(a)}
+          <div class="res-sec" style="margin-top:8px;"><div class="res-sh" style="color:#0F6E56;">Silné stránky</div><div class="res-st">${esc(a.strengths)}</div></div>
+          <div class="res-sec"><div class="res-sh" style="color:#BA7517;">Čo zlepšiť</div><div class="res-st">${esc(a.improvements)}</div></div>
+          ${a.comm ? `<div class="res-sec"><div class="res-sh">Komentár žiaka k tomuto pokusu</div><div class="res-st" style="white-space:pre-wrap;">${esc(a.comm)}</div></div>` : ''}`;
         const atts = [...rec.attempts].reverse().map(a => `
-          <div class="att-row"><span>${esc(a.date)} ${esc(a.time)}</span>
-          <span>${a.pending ? '<em style="color:#BA7517;">čaká na ručné hodnotenie</em>' + (a.err ? ` <span style="color:#A32D2D;font-size:11px;">(${esc(a.err)})</span>` : '') : `${a.total} % · známka <strong style="color:${GRADE_COLORS[a.grade]};">${a.grade}</strong>`}</span></div>`).join('');
+          <details class="att-d"><summary class="att-row" style="cursor:pointer;"><span>${esc(a.date)} ${esc(a.time)}</span>
+          <span>${a.pending ? '<em style="color:#BA7517;">čaká na ručné hodnotenie</em>' + (a.err ? ` <span style="color:#A32D2D;font-size:11px;">(${esc(a.err)})</span>` : '') : `${a.total} % · známka <strong style="color:${GRADE_COLORS[a.grade]};">${a.grade}</strong>${a === best ? ' ★' : ''}`}</span></summary>${attBody(a)}</details>`).join('');
         const critHtml = best && best.criteria && typeof best.criteria === 'object' && Object.keys(best.criteria).length
           ? `<div class="crit-grid" style="margin-top:8px;">${Object.entries(best.criteria).map(([k, v]) => `<div class="crit-item"><span class="crit-l">${esc(k)}</span><span class="crit-v">${esc(v)}</span></div>`).join('')}</div>` : '';
         const lastA = rec.attempts[rec.attempts.length - 1];
@@ -1774,7 +1782,7 @@ Over prosím, či je komentár a checklist žiaka reálne podložený (obrázkam
             <div style="font-size:12.5px;margin-bottom:6px;"><strong>${rec.members.length > 1 ? 'Tím' : 'Samostatne'}:</strong> ${members}</div>
             ${atts}
             ${best ? `
-              <div class="res-sec" style="margin-top:8px;"><div class="res-sh">Zhrnutie AI (najlepší pokus)</div><div class="res-st">${esc(best.summary)}</div></div>
+              <div class="res-sec" style="margin-top:8px;"><div class="res-sh">Zhrnutie AI (najlepší pokus ★)</div><div class="res-st">${esc(best.summary)}</div></div>
               ${critHtml}
               <div class="res-sec" style="margin-top:8px;"><div class="res-sh" style="color:#0F6E56;">Silné stránky</div><div class="res-st">${esc(best.strengths)}</div></div>
               <div class="res-sec"><div class="res-sh" style="color:#BA7517;">Čo zlepšiť</div><div class="res-st">${esc(best.improvements)}</div></div>
